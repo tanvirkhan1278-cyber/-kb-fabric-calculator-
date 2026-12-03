@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>T-Shirt Fabric Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#124238"><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff3;--cd:#fff;--tx:#10243a;--mu:#5d6b7c;--bd:#d9dfe7;--ac:#0e5a78;--tape:#f2c230;--ok:#0f7a4d;--er:#b42318;--in:#f6f8fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1722;--cd:#15232f;--tx:#e6edf4;--mu:#93a3b4;--bd:#243545;--ac:#5cc0e6;--in:#0f1b26;--ok:#4ade80;--er:#f87171}}
+:root[data-theme="dark"]{--bg:#0d1722;--cd:#15232f;--tx:#e6edf4;--mu:#93a3b4;--bd:#243545;--ac:#5cc0e6;--in:#0f1b26;--ok:#4ade80;--er:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif}
+header{background:var(--tx);color:var(--bg);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:6px solid var(--tape)}
+header h1{font-size:18px;margin:0;font-weight:700}header p{margin:0;font-size:12px;opacity:.75}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--bd);background:var(--cd);color:var(--tx);padding:8px 12px;min-height:40px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.x{padding:2px 8px;min-height:28px;color:var(--er)}
+main{max-width:1180px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}#out{position:sticky;top:10px}}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mu);gap:3px}
+input[type=number],input[type=text]{font:inherit;font-size:16px;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--in);color:var(--tx);width:100%;min-width:0}
+input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.k div{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.k b{display:block;font-size:22px;line-height:1.2}.k span{font-size:12px;color:var(--mu)}
+.k div:first-child{border-left:6px solid var(--tape)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 5px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mu);font-weight:500}
+.sc{overflow-x:auto}
+.msg{padding:12px;border-radius:10px;background:var(--in);border:1px dashed var(--bd);color:var(--mu)}
+.er{color:var(--er)}.ok{color:var(--ok)}.mu{color:var(--mu);font-size:12.5px}
+.hi{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
+@media(max-width:520px){.k{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1 id="ti"></h1><p id="su"></p></div><button id="lg"></button></header>
+<main><div id="form"></div><div id="out"></div></main>
+<script>
+let lang='bn';const L=(b,e)=>lang==='bn'?b:e;
+const GR=[
+['কাপড়ের তথ্য','Fabric Information',[['gsm','Fabric GSM','Fabric GSM','',1],['width','ফানা / প্রস্থ (ইঞ্চি)','Fana / Width (in)','',1],['kg','মোট কাপড় (KG)','Total Fabric (KG)','',1],['price','কাপড়ের দাম/KG (৳)','Fabric Price/KG (৳)','',1],['waste','ফেব্রিক ওয়েস্টেজ (%)','Fabric Wastage (%)','0'],['cutloss','কাটিং লস (%)','Cutting Loss (%)','0']]],
+['বডি (ফিনিশড মাপ, ইঞ্চি)','Body (finished, in)',[['chest','Chest (আড়াআড়ি/ফ্ল্যাট)','Chest (flat across)','',1],['blen','Body Length','Body Length','',1],['shoulder','Shoulder','Shoulder','',1],['armhole','Armhole (গভীরতা)','Armhole (depth)','',1]]],
+['হাতা (Sleeve)','Sleeve',[['slen','Sleeve Length','Sleeve Length','',1],['sopen','Sleeve Opening','Sleeve Opening','',1],['stop','Sleeve Top Width (বাইসেপ)','Sleeve Top Width (bicep)','',1],['sqty','Sleeve Quantity','Sleeve Quantity','2',1]]],
+['নেক রিব (ঐচ্ছিক)','Neck Rib (optional)',[['rlen','Neck Rib Length','Neck Rib Length','' ],['rwid','Neck Rib Width (ফিনিশড)','Neck Rib Width (finished)',''],['rgsm','Rib GSM','Rib GSM',''],['rprice','Rib দাম/KG (৳)','Rib Price/KG (৳)','']]],
+['সেটিংস','Settings',[['seam','সিম এলাউন্স (ইঞ্চি)','Seam Allowance (in)','0.5'],['hem','হেম এলাউন্স (ইঞ্চি)','Hem Allowance (in)','1'],['edge','ফানার প্রতি পাশে এজ লস (ইঞ্চি)','Edge Loss per side (in)','0.5'],['curve','আর্মহোল কার্ভ ফ্যাক্টর','Armhole Curve Factor','0.7']]]
+];
+const FM={};GR.forEach(g=>g[2].forEach(f=>FM[f[0]]=f));
+const F=(id,b,e,r)=>{const f=[id,b,e,'',r];FM[id]=f;return f};
+const RB=(t,a,b)=>[t[0],t[1],[['rlen',a[0],a[1],''],['rwid',b[0],b[1],''],['rgsm','রিব/কলার GSM','Rib/Collar GSM',''],['rprice','রিব/কলার দাম/KG (৳)','Rib/Collar Price/KG (৳)','']]];
+const COL=RB(['কলার (ঐচ্ছিক)','Collar (optional)'],['Collar Length','Collar Length'],['Collar Width (ফিনিশড)','Collar Width (finished)']);
+const WB=RB(['ওয়েস্টব্যান্ড (ঐচ্ছিক)','Waistband (optional)'],['Waistband Length (কাটিং)','Waistband Length (cut)'],['Waistband Width (ফিনিশড)','Waistband Width (finished)']);
+const HRB=RB(['রিব (ঐচ্ছিক)','Ribs (optional)'],['Waist Rib Length','Waist Rib Length'],['Waist Rib Width','Waist Rib Width']);
+HRB[2].splice(2,0,F('clen','Cuff Rib Length (প্রতিটি)','Cuff Rib Length (each)'),F('cwid','Cuff Rib Width (ফিনিশড)','Cuff Rib Width (finished)'));
+const PLK=['পোলো প্ল্যাকেট (ঐচ্ছিক)','Polo Placket (optional)',[F('plen','Placket Length','Placket Length'),F('pwid','Placket Width (ফিনিশড)','Placket Width (finished)')]];
+const HSL=[GR[2][0],GR[2][1],GR[2][2].map(f=>f[0]==='sopen'?['sopen','Cuff Opening (ফ্ল্যাট)','Cuff Opening (flat)','',1]:f)];
+const HOOD=['হুড','Hood',[F('hh','Hood Height','Hood Height',1),F('hw','Hood Width (এক পাশ)','Hood Width (one panel)',1)]];
+const TRS=['ট্রাউজার মাপ (ফিনিশড, ইঞ্চি)','Trouser (finished, in)',[F('hip','Hip (আড়াআড়ি/ফ্ল্যাট)','Hip (flat across)',1),F('cext','Crotch Extension','Crotch Extension',1),F('bottom','Bottom Opening (ফ্ল্যাট)','Bottom Opening (flat)',1),F('outseam','Outseam Length','Outseam Length',1)]];
+const TY={tshirt:{n:['টি-শার্ট','T-Shirt'],g:[GR[1],GR[2],GR[3]]},polo:{n:['পোলো / কলার','Polo / Collar'],g:[GR[1],GR[2],COL,PLK]},hoodie:{n:['হুডি','Hoodie'],g:[GR[1],HSL,HOOD,HRB]},trouser:{n:['ট্রাউজার','Trouser'],g:[TRS,WB]}};
+const act=()=>[GR[0],...TY[v.type].g,GR[4]];
+const has=id=>act().some(g=>g[2].some(f=>f[0]===id));
+const typeSel=()=>`<div class="card"><h2>${L('কোন পোশাকের হিসাব?','Garment type')}</h2><div class="row">${Object.keys(TY).map(k=>`<button data-ty="${k}" class="${v.type===k?'p':''}">${L(TY[k].n[0],TY[k].n[1])}</button>`).join('')}</div></div>`;
+const DEF=()=>{const o={type:'tshirt',pocket:false,pw:'',ph:'',pq:'1',extra:[]};GR.forEach(g=>g[2].forEach(f=>o[f[0]]=f[3]));return o};
+let v=DEF();
+const SAMPLE={gsm:'180',width:'66',kg:'100',price:'450',waste:'3',cutloss:'2',chest:'20',blen:'28',shoulder:'17.5',armhole:'9.5',slen:'8',sopen:'7',stop:'7.5',sqty:'2',rlen:'17',rwid:'1',rgsm:'240',rprice:'520'};
+const SAMPLES={tshirt:SAMPLE,polo:{...SAMPLE,rlen:'16',rwid:'1.5',plen:'5.5',pwid:'1.25'},hoodie:{gsm:'320',width:'68',kg:'100',price:'480',waste:'3',cutloss:'2',chest:'22',blen:'27',shoulder:'20',armhole:'10.5',slen:'24',sopen:'4.5',stop:'9',sqty:'2',hh:'14',hw:'11',rlen:'20',rwid:'2.5',clen:'7',cwid:'3',rgsm:'280',rprice:'520'},trouser:{gsm:'250',width:'64',kg:'100',price:'470',waste:'3',cutloss:'2',hip:'21',cext:'2.5',bottom:'7',outseam:'38',rlen:'30',rwid:'1.5',rgsm:'250',rprice:'470'}};
+const ST={g(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},s(k,x){try{localStorage.setItem(k,JSON.stringify(x))}catch(e){}}};
+let HI=ST.g('tfc_h'),CA=ST.g('tfc_c');
+const N=id=>{const x=parseFloat(v[id]);return isNaN(x)?NaN:x},S=id=>isNaN(N(id))?0:N(id);
+const fm=(x,d=2)=>isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+const nm=id=>{for(const g of act())for(const f of g[2])if(f[0]===id)return L(f[1],f[2]);return id};
+
+function pack(items,U){const k=Math.min(items.length,10);let best=Infinity;
+for(let m=0;m<(1<<k);m++){const a=items.map((p,i)=>i<k&&(m>>i&1)?{w:p.h,h:p.w}:{w:p.w,h:p.h});
+if(a.some(p=>p.w>U+1e-9))continue;a.sort((x,y)=>y.h-x.h);const Sh=[];
+for(const p of a){let ok=false;
+for(const s of Sh){for(const c of s.c){if(p.w<=c.w+1e-9&&c.f+p.h<=s.H+1e-9){c.f+=p.h;ok=true;break}}
+if(ok)break;if(s.x+p.w<=U+1e-9&&p.h<=s.H+1e-9){s.c.push({w:p.w,f:p.h});s.x+=p.w;ok=true;break}}
+if(!ok)Sh.push({H:p.h,x:p.w,c:[{w:p.w,f:p.h}]})}
+const Ln=Sh.reduce((q,s)=>q+s.H,0);if(Ln<best)best=Ln}
+return best}
+
+function model(){
+const miss=[],need=a=>a.forEach(k=>{if(!(N(k)>0))miss.push(k)});
+act().forEach(g=>g[2].forEach(f=>{if(f[4])need([f[0]])}));
+const rib=N('rlen')>0||N('clen')>0;if(N('rlen')>0)need(['rwid']);if(N('clen')>0)need(['cwid']);if(rib)need(['rgsm','rprice']);if(N('plen')>0)need(['pwid']);
+if(v.pocket)need(['pw','ph','pq']);
+const ex=v.extra.filter(r=>r.n||r.q||r.l||r.w||r.g);
+const exMiss=ex.some(r=>!(parseFloat(r.q)>0&&parseFloat(r.l)>0&&parseFloat(r.w)>0));
+if(miss.length||exMiss)return{miss,exMiss};
+if(N('shoulder')>N('chest'))return{err:L('Shoulder মাপ Chest-এর চেয়ে বড় হতে পারে না।','Shoulder cannot be larger than Chest.')};
+const gsm=N('gsm'),W=N('width'),sm=S('seam'),hm=S('hem'),U=W-2*S('edge'),cv=S('curve');
+const P=[],O=[];
+const ty=v.type;if(ty!=='trouser'){const Wp=N('chest')+2*sm,Hp=N('blen')+hm+sm,cut=(N('chest')-N('shoulder'))/2*N('armhole')*cv,fa=Wp*Hp-2*cut;
+P.push({n:'Front Panel',w:Wp,h:Hp,a:fa},{n:'Back Panel',w:Wp,h:Hp,a:fa});
+const sq=Math.round(N('sqty')),sw=(N('stop')+N('sopen'))/2+2*sm,sh=N('slen')+hm+sm;
+for(let i=0;i<sq;i++)P.push({n:sq===2?(i?'Right Sleeve':'Left Sleeve'):'Sleeve '+(i+1),w:sw,h:sh,a:sw*sh});
+if(N('plen')>0){const w=2*N('pwid')+2*sm,h=N('plen')+2*sm;P.push({n:'Placket',w,h,a:w*h})}
+if(ty==='hoodie'){const w=N('hw')+2*sm,h=N('hh')+2*sm;for(let i=0;i<2;i++)P.push({n:'Hood '+(i+1),w,h,a:w*h})}}
+else{const w=((N('hip')/2+N('cext'))+N('bottom'))/2+2*sm,h=N('outseam')-(N('rlen')>0?N('rwid'):0)+hm+sm;for(let i=0;i<4;i++)P.push({n:(i<2?'Front':'Back')+' Leg '+(i%2+1),w,h,a:w*h})}
+if(v.pocket){const pw=N('pw')+2*sm,ph=N('ph')+sm+hm;for(let i=0;i<Math.round(N('pq'));i++)P.push({n:'Pocket '+(i+1),w:pw,h:ph,a:pw*ph})}
+ex.forEach(r=>{const q=Math.round(parseFloat(r.q)),w=parseFloat(r.w)+2*sm,h=parseFloat(r.l)+2*sm,g=parseFloat(r.g);
+for(let i=0;i<q;i++){if(g>0&&g!==gsm)O.push({n:(r.n||'Part')+(q>1?' '+(i+1):''),a:w*h,g});else P.push({n:(r.n||'Part')+(q>1?' '+(i+1):''),w,h,a:w*h})}});
+if(P.some(p=>Math.min(p.w,p.h)>U+1e-9))return{err:L('কোনো প্যানেল ফানার ব্যবহারযোগ্য প্রস্থে বসছে না।','A panel does not fit in the usable fabric width.')};
+const Lm=pack(P,U);if(!isFinite(Lm))return{err:L('লেআউট তৈরি করা যায়নি, ফানা বা মাপ দেখুন।','Layout failed; check width and measurements.')};
+const mA=Lm*W,mG=mA/1550*gsm,bb=P.reduce((q,p)=>q+p.w*p.h,0),wf=(1+S('cutloss')/100)*(1+S('waste')/100);
+const rows=P.map(p=>({n:p.n,a:p.a,net:p.a/1550*gsm,al:mG*p.w*p.h/bb}));
+O.forEach(o=>rows.push({n:o.n+' ('+o.g+' GSM)',a:o.a,net:o.a/1550*o.g,al:o.a/1550*o.g}));
+const RP=[];if(N('rlen')>0)RP.push({n:nm('rlen'),a:N('rlen')*(2*N('rwid')+sm)});if(N('clen')>0)RP.push({n:nm('clen')+' ×2',a:2*N('clen')*(2*N('cwid')+sm)});RP.forEach(r=>r.g=r.a/1550*N('rgsm'));const rn=RP.reduce((q,r)=>q+r.g,0),rg=rn*wf;
+const net=rows.reduce((q,r)=>q+r.net,0),G0=rows.reduce((q,r)=>q+r.al,0),G=G0*wf;
+const key=v.type+'|'+act().flatMap(g=>g[2].map(f=>f[0])).filter(k=>!['kg','price','waste','cutloss','rprice','rgsm'].includes(k)).map(k=>v[k]).join('|');
+return{rows,Lm,U,W,mA,net,G0,G,wf,rib,rg,rn,RP,key,eff:P.reduce((q,p)=>q+p.a,0)/mA*100}}
+
+function calF(key){const r=CA.filter(c=>c.key===key);return{n:r.length,f:r.length?r.reduce((q,c)=>q+c.r,0)/r.length:1}}
+function res(m,f){const G=m.G*f,G0=m.G0*f,kg=N('kg'),pc=Math.floor(kg*1000/G),tp=Math.floor(kg*1000/G0);
+const rk=pc*m.rg/1000,bc=kg*N('price'),rc=m.rib?rk*N('rprice'):0,use=pc*m.net*f/1000;
+return{G,pc,tp,pk:1000/G,cpp:(bc+rc)/(pc||NaN),bc,rc,tc:bc+rc,rk,use,wk:kg-use,wg:(m.G-m.net)*f,kg}}
+
+function renderForm(){
+const inp=f=>`<label>${L(f[1],f[2])}<input type="number" inputmode="decimal" step="any" min="0" data-id="${f[0]}" value="${v[f[0]]??''}"></label>`;
+let h=typeSel()+act().map(g=>`<div class="card"><h2>${L(g[0],g[1])}</h2><div class="g">${g[2].map(inp).join('')}</div></div>`).join('');
+h+=`<div class="card"><h2>${L('পকেট (ঐচ্ছিক)','Pocket (optional)')}</h2><label style="flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx)"><input type="checkbox" id="pk" ${v.pocket?'checked':''}> ${L('পকেট আছে','Has pocket')}</label>`;
+if(v.pocket)h+=`<div class="g" style="margin-top:10px">${[['pw','Width','Width'],['ph','Height','Height'],['pq','Quantity','Quantity']].map(f=>inp([f[0],f[1],f[2]])).join('')}</div>`;
+h+=`</div><div class="card"><h2>${L('অতিরিক্ত অংশ (ঐচ্ছিক)','Additional Parts (optional)')}</h2><p class="mu">${L('GSM ফাঁকা রাখলে বডি ফেব্রিকের GSM ধরা হবে। আলাদা GSM দিলে আলাদা হিসাব হবে।','Leave GSM blank to use body fabric. A different GSM is calculated separately.')}</p>`;
+v.extra.forEach((r,i)=>{h+=`<div class="g" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">${[['n',L('নাম','Name'),'text'],['q',L('পরিমাণ','Qty'),'number'],['l',L('দৈর্ঘ্য','Length'),'number'],['w',L('প্রস্থ','Width'),'number'],['g','GSM','number']].map(a=>`<label>${a[1]}<input type="${a[2]}" inputmode="${a[2]==='text'?'text':'decimal'}" step="any" data-x="${i}" data-k="${a[0]}" value="${r[a[0]]||''}"></label>`).join('')}<button class="x" data-del="${i}">✕ ${L('মুছুন','Remove')}</button></div>`});
+h+=`<button id="ae">+ ${L('অংশ যোগ করুন','Add part')}</button></div>
+<div class="row"><button id="sa">${L('নমুনা তথ্য দিন','Load sample')}</button><button id="rs">${L('রিসেট','Reset')}</button></div>`;
+document.getElementById('form').innerHTML=h}
+
+function calc(){
+document.getElementById('ti').textContent=L('গার্মেন্টস ফেব্রিক ক্যালকুলেটর','Garment Fabric Calculator');
+document.getElementById('su').textContent=L('GSM, ফানা ও মাপ থেকে প্রতি KG-তে পিস ও খরচ','Pieces per KG and cost from GSM, width and measurements');
+document.getElementById('lg').textContent=L('English','বাংলা');
+const m=model(),o=document.getElementById('out');
+if(m.err){o.innerHTML=`<div class="msg er">${m.err}</div>`;return}
+if(m.miss){const l=m.miss.map(nm);o.innerHTML=`<div class="msg">${L('ফলাফল দেখতে এই তথ্যগুলো দিন (অনুমান করে ফলাফল দেখানো হয় না):','Enter these to see results (no values are guessed):')}<br><b>${l.join(', ')}${m.exMiss?(l.length?', ':'')+L('অতিরিক্ত অংশের পরিমাণ/দৈর্ঘ্য/প্রস্থ','Additional part qty/length/width'):''}</b></div>`;return}
+const c=calF(m.key),e=res(m,1),a=c.n?res(m,c.f):null,p=a||e;
+const pr=(x,d)=>fm(x,d),mo=x=>'৳ '+fm(x,2);
+const T=[[L('মোট কাপড় (KG)','Total Fabric (KG)'),x=>pr(x.kg)],[L('মোট কাপড়ের খরচ','Total Fabric Cost'),x=>mo(x.tc)],[L('প্রতি পিসে কাপড় (গ্রাম)','Fabric per piece (g)'),x=>pr(x.G)],[L('প্রতি KG-তে কাপড় (পিস)','Pieces per KG'),x=>pr(x.pk,2)],[L('মোট উৎপাদন (ওয়েস্টেজ ছাড়া)','Total Qty (before loss)'),x=>pr(x.tp,0)],[L('ফাইনাল উৎপাদন (পিস)','Final Production (pcs)'),x=>pr(x.pc,0)],[L('প্রতি পিস খরচ','Cost per piece'),x=>mo(x.cpp)],[L('মোট ওয়েস্টেজ (KG)','Total Wastage (KG)'),x=>pr(x.wk)],[L('ওয়েস্টেজ প্রতি পিস (গ্রাম)','Loss per piece (g)'),x=>pr(x.wg)],[L('ব্যবহারযোগ্য কাপড় (KG)','Usable Fabric (KG)'),x=>pr(x.use)],[L('রিব কাপড় লাগবে (KG)','Rib Fabric Needed (KG)'),x=>m.rib?pr(x.rk):'—'],[L('বডি কাপড়ের খরচ / রিব খরচ','Body cost / Rib cost'),x=>mo(x.bc)+' / '+(m.rib?mo(x.rc):'—')]];
+let h=`<div class="k"><div><b>${pr(p.pc,0)}</b><span>${L('ফাইনাল পিস','Final pieces')}</span></div><div><b>${pr(p.pk,2)}</b><span>${L('পিস / KG','Pieces / KG')}</span></div><div><b>${mo(p.cpp)}</b><span>${L('প্রতি পিস খরচ','Cost / piece')}</span></div></div>
+<p class="mu" style="margin-top:-4px">${a?L('বড় সংখ্যাগুলো বাস্তব ডাটা (Calibrated) থেকে।','Big numbers use calibrated actual data.'):L('বড় সংখ্যাগুলো Estimated; Actual ডাটা সংরক্ষণ করলে Calibrated পাবেন।','Big numbers are Estimated; save actual data to calibrate.')}</p>
+<div class="card"><h2>${L('ফলাফল: Estimated বনাম Actual-Calibrated','Results: Estimated vs Actual-Calibrated')}</h2><div class="sc"><table><tr><th></th><th>Estimated</th><th>Calibrated${c.n?' ('+c.n+')':''}</th></tr>${T.map(t=>`<tr><td>${t[0]}</td><td>${t[1](e)}</td><td>${a?t[1](a):'—'}</td></tr>`).join('')}</table></div>${a?`<p class="mu">${L('ক্যালিব্রেশন ফ্যাক্টর','Calibration factor')}: ×${fm(c.f,3)}</p>`:''}</div>
+<div class="card"><h2>${L('হিসাবের বিশ্লেষণ (প্রতি পিস)','Calculation Breakdown (per piece)')}</h2>
+<div class="hi"><span>${L('মার্কার দৈর্ঘ্য × ফানা','Marker length × width')}</span><b>${fm(m.Lm)} × ${fm(m.W)} in</b></div><div class="hi"><span>${L('ব্যবহারযোগ্য প্রস্থ / লেআউট এফিশিয়েন্সি','Usable width / layout efficiency')}</span><b>${fm(m.U)} in / ${fm(m.eff,1)}%</b></div>
+<div class="sc"><table><tr><th>${L('অংশ','Part')}</th><th>${L('ক্ষেত্রফল (sq in)','Area (sq in)')}</th><th>${L('নেট (g)','Net (g)')}</th><th>${L('লেআউটসহ (g)','Layout (g)')}</th><th>${L('লসসহ (g)','With loss (g)')}</th></tr>
+${m.rows.map(r=>`<tr><td>${r.n}</td><td>${fm(r.a)}</td><td>${fm(r.net)}</td><td>${fm(r.al)}</td><td>${fm(r.al*m.wf)}</td></tr>`).join('')}
+${m.RP.map(r=>`<tr><td>${r.n} (${fm(N('rgsm'),0)} GSM)</td><td>${fm(r.a)}</td><td>${fm(r.g)}</td><td>${fm(r.g)}</td><td>${fm(r.g*m.wf)}</td></tr>`).join('')}
+<tr><td><b>${L('বডি ফেব্রিক মোট','Body fabric total')}</b></td><td></td><td><b>${fm(m.net)}</b></td><td><b>${fm(m.G0)}</b></td><td><b>${fm(m.G)}</b></td></tr></table></div>
+<p class="mu">${L('সূত্র: ক্ষেত্রফল (sq in) ÷ 1550 × GSM = গ্রাম। নেট = প্যাটার্ন (সিমসহ), লেআউট = ফানায় বসানোর পর মার্কারের ওজন ভাগ করে, লস = কাটিং লস ও ওয়েস্টেজসহ। Front/Back আলাদা প্যানেল; নেক হোল ও রিব বডি থেকে বাদ ধরা হয়নি (কনজারভেটিভ)।','Formula: area (sq in) ÷ 1550 × GSM = grams. Net = pattern with seams; Layout = marker weight shared by area; With loss adds cutting loss and wastage. Neck hole is not deducted (conservative).')}</p></div>
+<div class="card"><h2>${L('Actual Calibration','Actual Calibration')}</h2><p class="mu">${L('বাস্তবে একটি টি-শার্টের বডি ফেব্রিকের ওজন (রিব বাদে) দিন। একই GSM, ফানা ও মাপে পরের হিসাব সংশোধন হবে।','Enter the real body fabric weight of one T-shirt (excluding rib). Future estimates for the same GSM, width and measurements are corrected.')}</p>
+<div class="row"><input type="number" inputmode="decimal" step="any" id="ac" placeholder="${L('Actual গ্রাম/পিস','Actual g/piece')}" style="max-width:170px"><button class="p" id="sc2">${L('Actual সংরক্ষণ','Save actual')}</button></div>
+${c.n?`<p class="mu ok">${L('এই মাপের জন্য','Records for this setup')}: ${c.n}</p>`:''}
+${CA.length?CA.map((x,i)=>`<div class="hi"><span>${x.d}: ${fm(x.a)} g (est ${fm(x.e)} g, ×${fm(x.r,3)})</span><button class="x" data-dc="${i}">✕</button></div>`).join(''):''}</div>
+<div class="card"><h2>${L('সংরক্ষিত হিসাব','Saved Calculations')}</h2><button class="p" id="sv">${L('এই হিসাব সংরক্ষণ','Save this calculation')}</button>
+${HI.map((x,i)=>`<div class="hi"><span>${x.d} · ${fm(x.pc,0)} pcs · ৳${fm(x.cpp)}/pc</span><span><button data-hl="${i}">${L('লোড','Load')}</button> <button class="x" data-hd="${i}">✕</button></span></div>`).join('')}</div>`;
+o.innerHTML=h;o._m=m;o._e=e;o._p=p}
+
+document.addEventListener('input',e=>{const t=e.target;
+if(t.dataset.id!==undefined){v[t.dataset.id]=t.value;calc()}
+else if(t.dataset.x!==undefined){v.extra[+t.dataset.x][t.dataset.k]=t.value;calc()}});
+document.addEventListener('click',e=>{const t=e.target.closest('button,input[type=checkbox]');if(!t)return;const d=t.dataset,o=document.getElementById('out');
+if(t.id==='pk'){v.pocket=t.checked;renderForm();calc()}
+else if(d.ty!==undefined){v.type=d.ty;Object.keys(FM).forEach(k=>{if(!has(k)||['rlen','rwid','rgsm','rprice','clen','cwid'].includes(k))v[k]=''});if(has('sqty')&&!v.sqty)v.sqty='2';renderForm();calc()}
+else if(t.id==='lg'){lang=lang==='bn'?'en':'bn';document.documentElement.lang=lang;renderForm();calc()}
+else if(t.id==='ae'){v.extra.push({});renderForm();calc()}
+else if(d.del!==undefined){v.extra.splice(+d.del,1);renderForm();calc()}
+else if(t.id==='sa'){v=Object.assign(DEF(),{type:v.type},SAMPLES[v.type]);renderForm();calc()}
+else if(t.id==='rs'){v=Object.assign(DEF(),{type:v.type});renderForm();calc()}
+else if(t.id==='sc2'){const a=parseFloat(document.getElementById('ac').value);if(!(a>0)||!o._m)return;
+CA.push({key:o._m.key,e:o._m.G,a,r:a/o._m.G,d:new Date().toLocaleDateString('en-GB')});ST.s('tfc_c',CA);calc()}
+else if(d.dc!==undefined){CA.splice(+d.dc,1);ST.s('tfc_c',CA);calc()}
+else if(t.id==='sv'&&o._p){HI.unshift({d:new Date().toLocaleString('en-GB'),v:JSON.parse(JSON.stringify(v)),pc:o._p.pc,cpp:o._p.cpp});HI=HI.slice(0,30);ST.s('tfc_h',HI);calc()}
+else if(d.hl!==undefined){v=JSON.parse(JSON.stringify(HI[+d.hl].v));renderForm();calc()}
+else if(d.hd!==undefined){HI.splice(+d.hd,1);ST.s('tfc_h',HI);calc()}});
+renderForm();calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
